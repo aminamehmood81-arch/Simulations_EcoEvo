@@ -211,3 +211,17 @@ Prediction: starting from max richness, richness will fall, because rare
 species die out by drift. Starting from min richness, it will rise, because
 speciation adds new species. Both should end up wobbling around the same level.
 
+
+## 2026-11-30
+
+**Finished the pseudocode and made these decisions:**
+- A community needs at least 2 individuals.
+- Steps per generation = size/2, rounded down. 
+- Burn-in comes from where the max-start and min-start richness lines meet,
+  times a safety factor. Claude suggested 2; I will test 1, 2 and 3.
+- Octaves: no species can have more than J individuals, so I fixed the
+  number of bins at floor(log2(J)) + 1. Every octave vector has the same
+  length, so I don't need to add extra zeros before averaging.
+
+
+
