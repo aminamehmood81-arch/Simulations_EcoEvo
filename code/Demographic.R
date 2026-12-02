@@ -22,15 +22,10 @@ projection_matrix <- reproduction_matrix + growth_matrix
 
 clutch_distribution <- c(0.06, 0.08, 0.13, 0.15, 0.16, 0.18, 0.15, 0.06, 0.03)
 
-# Checks
-
-dim(projection_matrix)
-colSums(growth_matrix)
-sum(clutch_distribution)
+# Checks: stop with an error if a parameter is impossible
 stopifnot(all(dim(projection_matrix) == c(4, 4)))
 stopifnot(all(colSums(growth_matrix) <= 1))
 stopifnot(isTRUE(all.equal(sum(clutch_distribution), 1)))
-
 
 # Functions to run the deterministic and stochastic models
 deterministic_step <- function(state,projection_matrix){
