@@ -223,5 +223,16 @@ speciation adds new species. Both should end up wobbling around the same level.
   number of bins at floor(log2(J)) + 1. Every octave vector has the same
   length, so I don't need to add extra zeros before averaging.
 
+## 2026-12-02
 
+**Burn-in, final choice:** burn-in ends when no species from the start is
+left, in both runs. This replaces the "lines meet × safety factor" plan from
+30 Nov. The limitation is that this method cannot find equilibrium when the
+speciation rate is very small, so the script gives a warning.
 
+**Other changes:**
+- Added a second warning when fewer than 10 generations are left after
+  burn-in, because panel b would then be close to a single snapshot.
+- Octaves: I kept the log2 rule. I tested it against James's rule (the nth
+  octave value counts the species with an abundance greater than or equal to
+  2^(n-1) but strictly less than 2^n) and both gave identical octaves.
