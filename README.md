@@ -236,3 +236,38 @@ speciation rate is very small, so the script gives a warning.
 - Octaves: I kept the log2 rule. I tested it against James's rule (the nth
   octave value counts the species with an abundance greater than or equal to
   2^(n-1) but strictly less than 2^n) and both gave identical octaves.
+
+## 2026-12-03
+**Correction to 26 Nov:** I wrote that new species get the label "biggest
+number + 1". My final code uses a counter instead: it starts at the biggest
+starting label + 1 and goes up by 1 after each speciation (James's idea),
+because using max() every step reads the whole community and is slow for big
+communities.
+
+**Burn-in methods:** I noticed that my burn-in (generation 97) came much later
+than where the two lines in panel a seemed to settle (around generation 20).
+I compared my method with the coalescence rule (Rosindell, Wong & Etienne 2008):
+
+- At the default settings, the coalescence rule gave burn-in at generation 42,
+  my method at 97.
+- My method waits until no original species is left at all. The coalescence
+  rule stops when at most one original line that hasn't speciated is left, so
+  it always finishes earlier.
+- At high speciation rates, the two methods gave almost the same burn-in.
+- At low speciation rates, my method was hundreds of generations later, and at
+  very low rates it could not find equilibrium at all.
+- But, whenever both methods found equilibrium, panel b was almost the same, so my
+  method gives a reliable panel b at the default settings.
+
+**Unit tests:** added `code/test_Neutral.R`. It checks each function with
+inputs where I know the right answer, many from my own hand examples (the
+community of 6, the abundances 3, 2, 8, 1, and the bin edges). All tests passed.
+
+**Part 3:** chose my direction: adding horizontal gene transfer
+(HGT) to a nearly neutral model like Vila et al. (2019). I want to know how HGT affects diversity and fitness.
+Started my literature review.
+
+**AI use (26 Nov to today):** Claude wrote the burn-in
+checks, the unit tests and the figure styling from my pseudocode and decisions.
+I tested the code,
+checked the results and made the design decisions.
