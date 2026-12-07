@@ -271,3 +271,16 @@ Started my literature review.
 checks, the unit tests and the figure styling from my pseudocode and decisions.
 I tested the code,
 checked the results and made the design decisions.
+
+### 2026-12-07 (covers 4–7 Dec)
+
+**Part 3: HGT in a nearly neutral community**
+- **Model:** Vila et al. (2019) nearly neutral model plus one HGT step: with probability h, a random cell copies a random donor's fitness (c) but keeps its own type. h = 0 gives Vila's model; s = 0 is the control.
+- **Choices:** transfer does not depend on fitness (the copied c can be higher or lower; selection acts afterwards). Copying the whole c assumes fitness differences sit on mobile genes, like a plasmid.
+- **Prototypes:** in one community, HGT did not change the number of types. When a fitter and a less fit community were mixed, the less fit one was wiped out without HGT but kept almost half the community with HGT. 
+- **Full grid:** 400 runs on my laptop (J = 1000, 4 mutation rates × 5 h values × s = 0 / 0.1, 10 replicates).
+- **Results:** the number of types did not change, but fitter types lost their survival advantage at high HGT (p = 0.003); the control stayed flat. HGT works against selection: fitness is shared, so no type keeps the advantage.
+- **Decision:** one community as main result; James's stretch goal (types with different HGT ability) as an extension if time allows.
+- **Limitations:** whole c is copied, not one gene at a time; mutations are 50/50 up or down.
+
+**AI use:** Claude wrote the prototype and grid scripts and the summary figure. I made the design decisions, ran the full grid, checked the results and decided the direction.
