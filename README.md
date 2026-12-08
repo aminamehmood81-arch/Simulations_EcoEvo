@@ -284,3 +284,17 @@ checked the results and made the design decisions.
 - **Limitations:** whole c is copied, not one gene at a time; mutations are 50/50 up or down.
 
 **AI use:** Claude wrote the prototype and grid scripts and the summary figure. I made the design decisions, ran the full grid, checked the results and decided the direction.
+
+## 8 December 2026
+
+- Made the method diagram, ran a local preview, redesigned the results figure multiple times to find the best one. 
+- Preview: number of genotypes unchanged by h; fitness difference between genotypes fell by about two thirds at h = 0.5.
+- Set up a working document for Parts 1–3.
+
+**What I learned**
+- I noticed that in the preview the number of genotypes stayed at about 24 at every h. HGT doesn't create or remove genotypes: the recipient keeps its own label. What changed was fitness: at h = 0.5 the fitness difference between genotypes fell by about two thirds. Without HGT, a genotype's fitness is fixed by its lineage. With HGT, members of the same genotype end up at different fitness levels.
+- At first I assumed that if richness was unchanged, abundances must be too. That's not guaranteed as same number of genotypes can be split evenly or unevenly. So I checked the abundance octaves, and they were unchanged too. HGT changes neither how many genotypes there are nor how common they are.
+- James suggested adding a community could be compensated by increasing μ. I noticed that mutation only moves c by ±1, so even a high μ can't make big jumps. HGT can copy a whole fitness gap in one step. That's why, in my two-community pilot, the weaker community only survived with HGT.
+- In the control (s = 0), genotypes drift further apart in fitness. With selection, the unfit ones are removed, so the gap starts smaller. HGT narrows it further in both cases.
+
+AI use: Claude helped me write and debug the scripts and arrange my notes. Design and writing are mine.
