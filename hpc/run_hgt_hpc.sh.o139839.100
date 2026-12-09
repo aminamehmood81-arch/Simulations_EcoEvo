@@ -1,0 +1,4 @@
+R is about to run (job 100) in /var/tmp/pbs.139839[100].pbs-8
+Job 100: combination 20 (h = 0.5, mu = 0.01, s = 0.1), replicates 81-100
+Saved results/hgt_hpc/job_100.rds (20 runs, 1403 s)
+R has finished running (job 100)
