@@ -298,3 +298,26 @@ checked the results and made the design decisions.
 - In the control (s = 0), genotypes drift further apart in fitness. With selection, the unfit ones are removed, so the gap starts smaller. HGT narrows it further in both cases.
 
 AI use: Claude helped me write and debug the scripts and arrange my notes. Design and writing are mine.
+
+## 2026-12-09
+
+**What I did today**
+- Changed the design after James's feedback: "genotype" became "species" (c is carried by a lineage, so one genotype cannot have different c), added the evolution of mean fitness, and used 10 "h" values instead of 5.
+- Chose h values on a log scale (0, 0.001 … 0.5) because measured HGT rates vary over many orders of magnitude (Dimitriu et al. 2019; Alderliesten et al. 2020). I kept 0.5 as the maximum because very high HGT is unrealistic.
+- Ran 100 array jobs on the HPC (20 runs each, 2000 simulations: 10 h × 2 s × 100 replicates). The new cluster starts jobs in $HOME, so I followed James's advice from Part 1: run in $TMPDIR and copy the results back.
+- Analysed the results and made the final 5-panel figure and the method diagram.
+- Pushed the code, the combined results, the job script and sample .o/.e files.
+
+**What I found (selection on, h = 0 vs h = 0.5)**
+- Fitness difference between species fell by 69%. 
+- The survival advantage of species born fitter fell by 75%.
+- Mean fitness still rose, but 10% more slowly.
+- The number of species barely changed (46.3 vs 47.0).
+- Without selection, HGT still mixed fitness, but nothing else changed.
+
+**What I noticed**
+- Selection lowered the fitness difference between species (1.99 → 1.30), but HGT lowered it much more (1.99 → 0.55). 
+- At high h the curves meet: HGT leaves little difference for selection to eliminate.
+- A clean figure is not hiding data: the controls can go in the text, as long as they are reported.
+
+AI use: I used Claude (Anthropic) as a tutor to explain the HPC steps, check my code and figures, and help me reason about the results. The design decisions, interpretation and writing are mine.
