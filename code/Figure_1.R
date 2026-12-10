@@ -22,7 +22,6 @@ sto_100 <- replicate(n_examples, stochastic_simulation(c(0, 0, 0, 100), growth_m
                      reproduction_matrix, clutch_distribution, n_steps))
 sto_10  <- replicate(n_examples, stochastic_simulation(c(0, 0, 0, 10), growth_matrix,
                      reproduction_matrix, clutch_distribution, n_steps))
-
 all_values <- c(det_100, det_10, sto_100, sto_10)
 y_range    <- range(all_values[all_values > 0])
 red_light  <- adjustcolor("red",  alpha.f = 0.45)
@@ -51,6 +50,21 @@ p_extinct <- n_extinct / n_runs
 se        <- sqrt(p_extinct * (1 - p_extinct) / n_runs)
 
 # ============================================================
+# Stretch goal: 500 runs each, 100 adults, with and without variable egg survival
+# (separate seed, so the example lines above stay unchanged)
+# ============================================================
+set.seed(1)
+runs_demo <- replicate(500, stochastic_simulation(c(0, 0, 0, 100), growth_matrix,
+                       reproduction_matrix, clutch_distribution, n_steps))
+runs_env  <- replicate(500, env_stochastic_simulation(c(0, 0, 0, 100), growth_matrix,
+                       reproduction_matrix, clutch_distribution, n_steps))
+band_env  <- apply(runs_env, 1, quantile, probs = c(0.1, 0.9))   # middle 80% of runs
+band_demo <- apply(runs_demo, 1, quantile, probs = c(0.1, 0.9))  # same, demographic only
+cat("SD of log size at step 24, 100 adults - demographic only:",
+    round(sd(log(runs_demo[n_steps + 1, ] + 1)), 2),
+    " | with variable egg survival:", round(sd(log(runs_env[n_steps + 1, ] + 1)), 2), "\n")
+
+# ============================================================
 # Draw both panels side by side
 # ============================================================
 legend_inset <- c(0, -0.52)   # one value used by BOTH legends, so they sit level
@@ -63,14 +77,23 @@ plot(time, det_100, type = "n", log = "y", ylim = y_range, las = 1,
      xlab = "Time step", ylab = "Total population size (log scale)",
      yaxt = "n", bty = "l")
 axis(2, at = c(1, 2, 5, 10, 20, 50, 100, 200, 500), las = 1)
+polygon(c(time, rev(time)), c(band_env[1, ], rev(band_env[2, ])),
+        col = "grey85", border = NA)                     # stretch goal band, drawn first (behind)
+polygon(c(time, rev(time)), c(band_demo[1, ], rev(band_demo[2, ])),
+        col = adjustcolor("red", alpha.f = 0.25), border = NA)   # demographic-only band, on top
 matlines(time, sto_100, col = red_light,  lty = 2, lwd = 1)
 matlines(time, sto_10,  col = blue_light, lty = 2, lwd = 1)
 lines(time, det_100, col = "red",  lwd = 3)
 lines(time, det_10,  col = "blue", lwd = 3)
 mtext("a)", side = 3, adj = 0, line = 0.5, font = 2, cex = 1.3)
 legend("bottom", inset = legend_inset, xpd = TRUE, ncol = 2, bty = "n",
-       legend = c("Start: 100 adults", "Start: 10 adults", "Deterministic", "Stochastic"),
-       col = c("red", "blue", "black", "black"), lty = c(1, 1, 1, 2), lwd = c(3, 3, 3, 1))
+       # filled column by column: left = starting size (colour) + first band,
+       # right = model type (line style) + second band
+       legend = c("Start: 100 adults", "Start: 10 adults", "Demographic noise",
+                  "Deterministic", "Stochastic", "+ variable egg survival"),
+       col = c("red", "blue", adjustcolor("red", alpha.f = 0.25), "black", "black", "grey85"),
+       lty = c(1, 1, NA, 1, 2, NA), lwd = c(3, 3, NA, 3, 1, NA),
+       pch = c(NA, NA, 15, NA, NA, 15), pt.cex = 2)
 
 # ---- Panel b ----
 plot(initial_sizes, p_extinct, log = "x", type = "b", pch = 19, lwd = 1,
@@ -93,7 +116,7 @@ mtext("b)", side = 3, adj = 0, line = 0.5, font = 2, cex = 1.3)
 
 # legend: dot for row 1, nothing yet for row 2 (we draw the error-bar symbol ourselves)
 lg <- legend("bottom", inset = legend_inset, xpd = TRUE, bty = "n",
-             legend = c("Extinction probability (800 runs per size)",
+          legend = c("Extinction probability (800 runs per size)",
                         "Error bars: \u00B1 1 standard error"),
              pch = c(19, NA))
 
