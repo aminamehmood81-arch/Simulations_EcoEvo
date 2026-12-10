@@ -120,3 +120,30 @@ stochastic_simulation <- function(initial_state,growth_matrix,reproduction_matri
   
   return(population_size)
 }
+
+# ---- Stretch goal: environmental stochasticity in egg survival ----
+# The provided model has demographic stochasticity only: each individual's fate
+# is an independent random draw, so the noise averages out in large populations.
+# Here each time step draws ONE egg survival value (egg -> juvenile, growth_matrix[2, 1])
+# shared by every egg that year: good and bad years for everyone at once.
+# Drawn from a Beta distribution with the same mean as the matrix (0.5) and SD egg_sd,
+# capped so that eggs staying + eggs maturing <= 1 (column sum of growth_matrix).
+env_stochastic_simulation <- function(initial_state, growth_matrix, reproduction_matrix,
+                                      clutch_distribution, simulation_length, egg_sd = 0.15) {
+  population_size <- numeric(simulation_length + 1)
+  population_size[1] <- sum(initial_state)
+  recruitment_probability <- stochastic_recruitment(reproduction_matrix, clutch_distribution)
+  egg_mean <- growth_matrix[2, 1]
+  k <- egg_mean * (1 - egg_mean) / egg_sd^2 - 1          # Beta shape from mean and SD
+  for (i in 1:simulation_length) {
+    year_matrix <- growth_matrix
+    year_matrix[2, 1] <- min(rbeta(1, egg_mean * k, (1 - egg_mean) * k),
+                             1 - growth_matrix[1, 1])     # this year's egg survival
+    new_state <- stochastic_step(initial_state, year_matrix, reproduction_matrix,
+                                 clutch_distribution, recruitment_probability)
+    population_size[i + 1] <- sum(new_state)
+    if (sum(new_state) == 0) break
+    initial_state <- new_state
+  }
+  return(population_size)
+}
