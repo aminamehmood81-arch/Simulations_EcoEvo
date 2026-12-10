@@ -8,19 +8,26 @@ Coursework for *Scientific Computing and Simulation for Ecology and Evolution*
 
 ## Repository structure
 
-### `code/`
-R scripts for the coursework.
-
-### `hpc/`
-Job script used on the Imperial HPC cluster, plus a sample of the job
-output (`.o`) and error (`.e`) files as proof of the runs.
-
-### `results/`
-Figures and simulation outputs.
+- `code/` – R scripts for all three parts.
+- `hpc/` – HPC job scripts (Part 1: `run_script.sh`; Part 3: `run_hgt_hpc.sh`),
+  each with three sample output (`.o`) and error (`.e`) files as proof of the runs.
+- `results/` – figures, HPC result files and summary data.
+- `Coursework_Amina_Mehmood.pdf` – backup copy of the submitted report (Parts 1–3).
 
 ## Requirements
 
 R (tested with R 4.5.2 locally and R 4.5.1 on the HPC). Base R only, no extra packages.
+
+## Quick start: remake every figure
+
+Run from the project root:
+
+    Rscript code/Figure_1.R       # Part 1 figure  -> results/figure_1.pdf (about 5 s)
+    Rscript code/Neutral.R        # Part 2 figure  -> results/neutral_model_figure.pdf (under 1 s)
+    Rscript code/Test_Neutral.R   # Part 2 unit tests
+    Rscript code/HGT_figure.R     # Part 3 figure  -> results/hgt_results.pdf (a few seconds)
+
+No simulations need to be re-run: the HPC results needed by each figure are saved in `results/`.
 
 ## Part 1 – Stochastic demographic population model
 
@@ -35,7 +42,8 @@ R (tested with R 4.5.2 locally and R 4.5.1 on the HPC). Base R only, no extra pa
   3 of the 20 jobs.
 - `results/panel_b_rda/` – the 20 result files from the HPC (one per job).
 - `code/Figure_1.R` – makes the final two-panel figure: simulates Panel a
-  locally and reads the 20 HPC files for Panel b. Saves `results/figure_1.pdf`.
+  locally (including the stretch goal, below) and reads the 20 HPC files for
+  Panel b. Saves `results/figure_1.pdf`.
 
 ### Workflow
 
@@ -55,6 +63,18 @@ R (tested with R 4.5.2 locally and R 4.5.1 on the HPC). Base R only, no extra pa
 4. **Figure** – `Figure_1.R` runs Panel a locally (seed 2026), reads the 20 HPC
    files, counts how many runs were extinct (population 0) at time step 120, and
    draws both panels.
+
+### Stretch goal: environmental stochasticity in egg survival
+
+The provided model has demographic stochasticity only: each individual's fate is
+an independent random draw, so randomness averages out in large populations.
+I added `env_stochastic_simulation()` to `Demographic.R`: each time step draws
+**one** egg survival value shared by all eggs (Beta distribution with mean 0.5,
+as in the matrix, and SD 0.15), so good and bad years affect everyone at once.
+`Figure_1.R` runs 500 simulations from 100 adults with and without it (separate
+seed, so the example lines are unchanged) and shows the middle 80% of runs as
+two shaded bands in Panel a. It also prints the spread of log population size at
+step 24: 0.22 (demographic only) vs 0.35 (with variable egg survival).
 
 ### How to run
 
@@ -82,6 +102,80 @@ The model code is based on `Demographic.R` provided on Canvas. Changes:
 - Removed `rm(list = ls())`, because it deleted the variables of any script
   that loaded the model.
 - Added `stopifnot()` checks on the parameters.
+- Added `env_stochastic_simulation()` for the stretch goal.
+
+## Part 2 – Neutral model of an ecological community
+
+### Files
+
+- `code/Neutral.R` – the neutral model: functions, parameters at the top
+  (`community_size`, `n_generations`, `speciation_rate`), both starting
+  conditions, automatic burn-in (ends when no species from the start is left in
+  either run, with warnings if this is not reached), and the two-panel figure.
+  Saves `results/neutral_model_figure.pdf`.
+- `code/Test_Neutral.R` – unit tests: each function gets an input with a known
+  answer and the script stops with an error if the answer is wrong.
+
+### How to run
+
+Run from the project root:
+
+    Rscript code/Neutral.R
+    Rscript code/Test_Neutral.R
+
+`Test_Neutral.R` loads `Neutral.R`, so it also remakes the figure (identical,
+because the seed is fixed).
+
+## Part 3 – Horizontal gene transfer in a nearly neutral community
+
+### Files
+
+- `code/HGT_hpc.R` – the model (the nearly neutral model of Vila et al. 2019
+  plus one HGT step) and one HPC job: one (h, s) combination × 20 replicates.
+  Saves `results/hgt_hpc/job_XXX.rds`.
+- `hpc/run_hgt_hpc.sh` – array job script (100 jobs). Runs in `$TMPDIR` and
+  copies the results back to `$HOME`.
+- `hpc/run_hgt_hpc.sh.*139839.*` – sample output and error files.
+- `code/HGT_analysis.R` – combines the 100 job files, checks the replicates and
+  burn-in, and calculates the responses. Writes `results/hgt_hpc_runs.csv`,
+  `hgt_hpc_summary.csv`, `hgt_hpc_effects.csv`, `hgt_hpc_key_numbers.csv` and
+  `hgt_hpc_series.rds`.
+- `code/HGT_figure.R` – makes the five-panel results figure
+  (`results/hgt_results.pdf`) from `hgt_hpc_runs.csv` and `hgt_hpc_series.rds`.
+- `results/method_diagram.pdf` – the conceptual diagram of the model.
+
+### Design
+
+J = 1000 cells, μ = 0.01, s = 0 (neutral baseline) or 0.1, ten HGT rates
+(h = 0 and 0.001–0.5 in 1-2-5 steps), 100 replicates per combination
+(2000 simulations). Burn-in of 2J generations, then 4000 generations recorded.
+Seed = 300 + combination × 1000 + replicate, so every run can be repeated exactly.
+
+### How to run
+
+Remake the figure from the saved data (no simulation needed):
+
+    Rscript code/HGT_figure.R
+
+Test the simulation on a laptop:
+
+    Rscript code/HGT_hpc.R 1 quick       # one job, tiny settings, a few seconds
+    Rscript code/HGT_hpc.R all local     # all jobs, smaller settings (preview)
+    Rscript code/HGT_analysis.R local
+    Rscript code/HGT_figure.R local
+
+Full run on the HPC: copy `code/HGT_hpc.R` and `hpc/run_hgt_hpc.sh` to
+`$HOME/run_files/`, submit `qsub -J 1-100 run_hgt_hpc.sh`, copy
+`$HOME/run_files/results/hgt_hpc/` back into `results/`, then run
+`Rscript code/HGT_analysis.R` and `Rscript code/HGT_figure.R`.
+
+### Data note
+
+The 100 raw job files (`results/hgt_hpc/`, 29 MB) are not pushed.
+`HGT_analysis.R` saves everything the figure needs to `results/hgt_hpc_runs.csv`
+and `results/hgt_hpc_series.rds`, so the figure can be remade without rerunning
+the simulations. `hgt_hpc_series.rds` is 28 MB, above the 10 MB guideline; I kept
+it because panels a, b, d and e need the time series and final communities.
 
 ### Sources
 
@@ -89,6 +183,7 @@ The model code is based on `Demographic.R` provided on Canvas. Changes:
 - Provided model code: `Demographic.R` (Canvas)
 - Model parameters: `matrix_info_for_part_1.pdf`
 - HPC instructions: `HPC_use_notes.pdf` and `Practical_1_-_cluster_use_1.pdf`
+- Part 3 references: see the report (`Coursework_Amina_Mehmood.pdf`).
 
 ---
 
@@ -321,3 +416,28 @@ AI use: Claude helped me write and debug the scripts and arrange my notes. Desig
 - A clean figure is not hiding data: the controls can go in the text, as long as they are reported.
 
 AI use: I used Claude (Anthropic) as a tutor to explain the HPC steps, check my code and figures, and help me reason about the results. The design decisions, interpretation and writing are mine.
+
+## 2026-12-10 23:30
+
+**What I did today**
+- Wrote Part 3 (introduction, methods, captions, discussion), cut it to 1000
+  words, put Parts 1–3 into one PDF and submitted it.
+- Part 1 stretch goal: added environmental stochasticity in egg survival (one
+  shared draw per year). Panel a now compares two bands of 500 runs each.
+
+**What I noticed**
+- The stretch goal effect was small: the spread of 100-adult runs grew
+  (0.22 → 0.35) but extinction barely changed. Only eggs vary, their average
+  stays the same, and later stages buffer a bad year. Five example lines could
+  not show this, so I compared two bands instead.
+- Fitness differences between species fell even without selection (−72%), so
+  the mixing by HGT itself drives the drop.
+- Richness barely changed because species in my model are lost to drift, not
+  competition, so HGT has little to rescue (unlike Zhu et al. 2024).
+- While writing I corrected my own claims: Zhu et al. model many species, not
+  two communities; Fan et al. (2018) is a two-genotype model, not Lotka–Volterra;
+  and HGT does help weak species, it just does not change overall survival.
+
+**AI use:** Claude helped draft and shorten the text, checked claims against the
+papers, wrote the stretch-goal function and band code (I ran it and analyzed the
+result). The story for the write-up, and figures and their analysis were all my decisions.
