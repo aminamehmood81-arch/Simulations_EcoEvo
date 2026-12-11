@@ -12,7 +12,7 @@ Coursework for *Scientific Computing and Simulation for Ecology and Evolution*
 - `hpc/` – HPC job scripts (Part 1: `run_script.sh`; Part 3: `run_hgt_hpc.sh`),
   each with three sample output (`.o`) and error (`.e`) files as proof of the runs.
 - `results/` – figures, HPC result files and summary data.
-- `Coursework_Amina_Mehmood.pdf` – backup copy of the submitted report (Parts 1–3).
+- `Coursework_Amina_Mehmood.pdf` – copy of the submitted report (Parts 1–3).
 
 ## Requirements
 
@@ -68,13 +68,24 @@ No simulations need to be re-run: the HPC results needed by each figure are save
 
 The provided model has demographic stochasticity only: each individual's fate is
 an independent random draw, so randomness averages out in large populations.
-I added `env_stochastic_simulation()` to `Demographic.R`: each time step draws
-**one** egg survival value shared by all eggs (Beta distribution with mean 0.5,
-as in the matrix, and SD 0.15), so good and bad years affect everyone at once.
-`Figure_1.R` runs 500 simulations from 100 adults with and without it (separate
-seed, so the example lines are unchanged) and shows the middle 80% of runs as
-two shaded bands in Panel a. It also prints the spread of log population size at
-step 24: 0.22 (demographic only) vs 0.35 (with variable egg survival).
+I added `env_stochastic_simulation()` to `Demographic.R`. Each time step draws
+one egg survival value for all eggs, so good and bad years affect everyone at
+once. The value changes from year to year but averages 0.5, the matrix value.
+I used a Beta distribution (it only gives values between 0 and 1) with SD 0.15.
+With this SD, most years fall between about 0.2 and 0.8. It is an illustrative
+choice, not a measured value; a larger SD would give a larger effect. The value
+is capped at 0.9, because eggs that stay eggs (0.1) and eggs that mature cannot
+add up to more than 1.
+
+`Figure_1.R` compares 500 runs from 100 adults with and without variable egg
+survival, shown as two shaded bands (middle 80% of runs) in Panel a. The effect
+was small: runs spread slightly more (SD of log population size at step 24: 0.22
+without vs 0.35 with variable egg survival).
+
+**Note:** I did not consider the 10-adult populations because they already show strong
+stochasticity from their small size, so adding environmental stochasticity would
+make the effect hard to see; in 100-adult populations individual luck averages
+out, so any extra spread could be visible.
 
 ### How to run
 
@@ -137,9 +148,10 @@ because the seed is fixed).
   copies the results back to `$HOME`.
 - `hpc/run_hgt_hpc.sh.*139839.*` – sample output and error files.
 - `code/HGT_analysis.R` – combines the 100 job files, checks the replicates and
-  burn-in, and calculates the responses. Writes `results/hgt_hpc_runs.csv`,
-  `hgt_hpc_summary.csv`, `hgt_hpc_effects.csv`, `hgt_hpc_key_numbers.csv` and
-  `hgt_hpc_series.rds`.
+  burn-in, and calculates the responses. Saves `hgt_hpc_runs.csv` and
+  `hgt_hpc_series.rds` (used by the figure) and three summary tables
+  (`hgt_hpc_summary.csv`, `hgt_hpc_effects.csv`, `hgt_hpc_key_numbers.csv`) that
+  give the numbers quoted in the report.
 - `code/HGT_figure.R` – makes the five-panel results figure
   (`results/hgt_results.pdf`) from `hgt_hpc_runs.csv` and `hgt_hpc_series.rds`.
 - `results/method_diagram.pdf` – the conceptual diagram of the model.
@@ -157,12 +169,9 @@ Remake the figure from the saved data (no simulation needed):
 
     Rscript code/HGT_figure.R
 
-Test the simulation on a laptop:
+Check the model runs on a laptop:
 
-    Rscript code/HGT_hpc.R 1 quick       # one job, tiny settings, a few seconds
-    Rscript code/HGT_hpc.R all local     # all jobs, smaller settings (preview)
-    Rscript code/HGT_analysis.R local
-    Rscript code/HGT_figure.R local
+    Rscript code/HGT_hpc.R 1 quick       # one job, a few seconds
 
 Full run on the HPC: copy `code/HGT_hpc.R` and `hpc/run_hgt_hpc.sh` to
 `$HOME/run_files/`, submit `qsub -J 1-100 run_hgt_hpc.sh`, copy
@@ -171,10 +180,10 @@ Full run on the HPC: copy `code/HGT_hpc.R` and `hpc/run_hgt_hpc.sh` to
 
 ### Data note
 
-The 100 raw job files (`results/hgt_hpc/`, 29 MB) are not pushed.
-`HGT_analysis.R` saves everything the figure needs to `results/hgt_hpc_runs.csv`
-and `results/hgt_hpc_series.rds`, so the figure can be remade without rerunning
-the simulations. `hgt_hpc_series.rds` is 28 MB, above the 10 MB guideline; I kept
+The 100 raw job files (`results/hgt_hpc/`, one per HPC job, 29 MB in total) are
+not pushed. `HGT_analysis.R` combines them into `results/hgt_hpc_runs.csv` and
+`results/hgt_hpc_series.rds`, which hold everything the figure needs, so the
+figure can be remade without rerunning the simulations. `hgt_hpc_series.rds` is 28 MB, above the 10 MB guideline; I kept
 it because panels a, b, d and e need the time series and final communities.
 
 ### Sources
@@ -441,3 +450,14 @@ AI use: I used Claude (Anthropic) as a tutor to explain the HPC steps, check my 
 **AI use:** Claude helped draft and shorten the text, checked claims against the
 papers, wrote the stretch-goal function and band code (I ran it and analyzed the
 result). The story for the write-up, and figures and their analysis were all my decisions.
+
+## 2026-12-11 07:45
+
+**Re-checking the stretch goal:** the SD of 0.15 for egg survival was not from
+data. It was an illustrative choice: most values fall within 2 SDs of the mean,
+so most years lie between about 0.2 and 0.8. With a larger SD (e.g. 0.3) the
+Beta distribution becomes U-shaped and most years are extreme. The size of the
+effect depends on this choice, so I now say so in the README.
+
+**Updated AI use:** I found and read the papers; Claude double-checked specific claims against them, helped draft and shorten the text, and wrote the stretch-goal function and band code (I ran it and analysed the result). The story of the write-up, the figure designs and the interpretations were my decisions.
+
